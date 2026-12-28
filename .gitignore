@@ -1,0 +1,11 @@
+# downloaded by install_deps.sh
+include/deps/glfw-3.4
+include/deps/cglm
+
+# build files
+cmake/*
+bin/*
+lib/*
+!foo.txt
+
+.DS_Store
