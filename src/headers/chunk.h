@@ -49,6 +49,12 @@ struct Chunk generate_chunk(vec2 position, int world_size, bool water);
 // optimize the chunks to remove internal faces
 void handle_chunk_sides(struct Chunk* chunk, struct Chunk* leftChunk, struct Chunk* rightChunk, struct Chunk* topChunk, struct Chunk* bottomChunk);
 
+// sets the block type of a block within a chunk
+void set_block_type(int* blockTypes, int xPos, int yPos, int zPos, int type);
+
+// creates the mesh of a chunk out of its visible sides
+void update_chunk_mesh(struct Chunk* chunk, struct Chunk* leftChunk, struct Chunk* rightChunk, struct Chunk* topChunk, struct Chunk* bottomChunk);
+
 // draw a chunk
 void draw_chunk(struct Chunk chunk, unsigned int shaderProgram, unsigned int worldAtlas, bool water, bool drawingWater);
 

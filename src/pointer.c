@@ -596,132 +596,19 @@ void draw_pointer(GLFWwindow* window, unsigned int worldAtlas) {
 
 // ---
 
-
 void place_block() {
-
 	// if even selecting something in the first place
 	if(selectingSomething) {
-		// vector to store player chunk position
-		vec2 playerChunkPos = GLM_VEC2_ZERO_INIT;
-
-		// get player chunk position
-		playerChunkPos[0] = floor( round(lastSelectPos[0]) / get_chunk_width() );
-		playerChunkPos[1] = floor( round(lastSelectPos[2]) / get_chunk_length() );
-
-
-		// ---
-
-
-		// vector for relative position
-		vec3 relativeSelectPos;
-
-		// copy over selectPos to relativeSelectPos
-		glm_vec3_copy(lastSelectPos, relativeSelectPos);
-
-		// remove chunk position 
-		relativeSelectPos[0] -= (*selectChunk).pos[0]*get_chunk_width();
-		relativeSelectPos[2] -= (*selectChunk).pos[1]*get_chunk_length();
-
-		// round the x y z values
-		relativeSelectPos[0] = round(relativeSelectPos[0]);
-		relativeSelectPos[1] = round(relativeSelectPos[1]);
-		relativeSelectPos[2] = round(relativeSelectPos[2]);
-
-
-		// ---
-
-
-		// declare pointer to main chunk
-		struct Chunk* newChunk; 
-
-		// allocate space for new chunk pointer
-		newChunk = malloc( sizeof(struct Chunk) );
-
-		// load main chunk to where newChunk pointer points
-		newChunk = get_chunk(playerChunkPos[0], playerChunkPos[1]);
-
-		// get index of that chunk
-		int index = get_chunk_index(playerChunkPos[0], playerChunkPos[1]);
-
-		// insert block and process main main, surrounding chunks can be passed as NULL as when placing a block it wont matter
-		insert_block(newChunk, NULL, NULL, NULL, NULL,
-				(vec4){relativeSelectPos[0], relativeSelectPos[1], relativeSelectPos[2], get_selected_item()});
-
-		set_chunk(index, newChunk);
-
+		set_block(round(lastSelectPos[0]), round(lastSelectPos[1]), round(lastSelectPos[2]), get_selected_item());
 	}
-
 }
 
 void delete_block() {
-
 	// if even selecting something in the first place
 	if(selectingSomething) {
-
-		// vector to store player chunk position
-		vec2 playerChunkPos = GLM_VEC2_ZERO_INIT;
-
-		// get player chunk position
-		playerChunkPos[0] = floor( round(selectPos[0]) / get_chunk_width() );
-		playerChunkPos[1] = floor( round(selectPos[2]) / get_chunk_length() );
-
-
-		// ---
-
-
-		// vector for relative position
-		vec3 relativeSelectPos;
-
-		// copy over selectPos to relativeSelectPos
-		glm_vec3_copy(selectPos, relativeSelectPos);
-
-		// remove chunk position 
-		relativeSelectPos[0] -= (*selectChunk).pos[0]*get_chunk_width();
-		relativeSelectPos[2] -= (*selectChunk).pos[1]*get_chunk_length();
-
-		// round the x y z values
-		relativeSelectPos[0] = round(relativeSelectPos[0]);
-		relativeSelectPos[1] = round(relativeSelectPos[1]);
-		relativeSelectPos[2] = round(relativeSelectPos[2]);
-
-
-		// ---
-
-
-		// declare necessary chunks for side handling
-		struct Chunk* newChunk = malloc( sizeof(struct Chunk) );; 
-
-		// side chunks, allocate space for them immediately
-		struct Chunk* leftChunk   = malloc( sizeof(struct Chunk) );
-		struct Chunk* rightChunk  = malloc( sizeof(struct Chunk) );
-		struct Chunk* topChunk    = malloc( sizeof(struct Chunk) );
-		struct Chunk* bottomChunk = malloc( sizeof(struct Chunk) );
-
-		// load main chunk to where newChunk pointer points
-		newChunk = get_chunk(playerChunkPos[0], playerChunkPos[1]);
-
-		// get the pointers to the chunks (if chunk not found then it just returns NULL)
-		leftChunk   = get_chunk(playerChunkPos[0]-1, playerChunkPos[1]);
-		rightChunk  = get_chunk(playerChunkPos[0]+1, playerChunkPos[1]);
-		topChunk    = get_chunk(playerChunkPos[0],   playerChunkPos[1]-1);
-		bottomChunk = get_chunk(playerChunkPos[0],   playerChunkPos[1]+1);
-
-		// indices for surrounding chunks
-		int leftIndex;
-		int rightIndex;
-		int topIndex;
-		int bottomIndex;
-
-		// get index of that chunk
-		int index = get_chunk_index(playerChunkPos[0], playerChunkPos[1]);
-
-		// insert block and process main+surrounding chunks to reflect the action
-		insert_block(newChunk, leftChunk, rightChunk, topChunk, bottomChunk, (vec4){relativeSelectPos[0], relativeSelectPos[1], relativeSelectPos[2], 0});
-
+		set_block(round(selectPos[0]), round(selectPos[1]), round(selectPos[2]), 0);
 	}
-
 }
-
 
 // ---
 

@@ -24,6 +24,9 @@ int get_chunk_index(int xPos, int yPos);
 // sets an indexed chunk to an inserted chunk object
 void set_chunk(int index, struct Chunk* chunk);
 
+// changes a block anywhere in the world
+void set_block(int x, int y, int z, int type);
+
 // initiate world
 void init_world();
 

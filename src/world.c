@@ -217,6 +217,56 @@ void set_chunk(int index, struct Chunk* chunk) {
 	chunks[index] = *chunk;
 }
 
+// ---
+
+// rebuilds the mesh of the chunk at a position
+void update_chunk(int x, int y) {
+	struct Chunk* chunk = get_chunk(x, y);
+
+	// theres no chunk there, so nothing to update
+	if(chunk == NULL) {
+		return;
+	}
+
+	// get_chunk returns NULL if there's no chunk there, so this works for the edges of the world too
+	update_chunk_mesh(chunk, get_chunk(x-1, y), get_chunk(x+1, y), get_chunk(x, y+1), get_chunk(x, y-1));
+}
+
+// changes a block anywhere in the world
+void set_block(int x, int y, int z, int type) {
+
+	// find which chunk the block is in
+	int chunkX = floor((float)x / get_chunk_width());
+	int chunkY = floor((float)z / get_chunk_length());
+	struct Chunk* chunk = get_chunk(chunkX, chunkY);
+
+	// ignore it if its outside of the world
+	if(chunk == NULL || y < 0 || y >= get_chunk_height()) {
+		return;
+	}
+
+	// position of the block inside of that chunk
+	int blockX = x - chunkX * get_chunk_width();
+	int blockZ = z - chunkY * get_chunk_length();
+
+	// change the block and rebuild the chunk
+	set_block_type((*chunk).blockTypes, blockX, y, blockZ, type);
+	update_chunk(chunkX, chunkY);
+
+	// if the block is on the border, the chunk next to it changes too
+	if(blockX == 0) {
+		update_chunk(chunkX-1, chunkY);
+	}
+	if(blockX == get_chunk_width()-1) {
+		update_chunk(chunkX+1, chunkY);
+	}
+	if(blockZ == 0) {
+		update_chunk(chunkX, chunkY-1);
+	}
+	if(blockZ == get_chunk_length()-1) {
+		update_chunk(chunkX, chunkY+1);
+	}
+}
 
 // ---
 
@@ -272,130 +322,7 @@ void init_world() {
 
 	// iterate thru the new chunks again
 	for(int i = 0; i < WORLD_SIZE*WORLD_SIZE; i++) {
-
-		// declare necessary chunks for side handling
-		struct Chunk chunk;
-		struct Chunk* leftChunk;
-		struct Chunk* rightChunk;
-		struct Chunk* topChunk;
-		struct Chunk* bottomChunk;
-
-		// if not on the edges
-		if( chunks[i].pos[0] != 0 && chunks[i].pos[0] != WORLD_SIZE-1
-			&& chunks[i].pos[1] != 0 && chunks[i].pos[1] != WORLD_SIZE-1) {
-
-			// get and define main chunk and surrounding chunks
-			chunk       = chunks[i];
-			leftChunk   = get_chunk(chunks[i].pos[0]-1, chunks[i].pos[1]);
-			rightChunk  = get_chunk(chunks[i].pos[0]+1, chunks[i].pos[1]);
-			topChunk    = get_chunk(chunks[i].pos[0],   chunks[i].pos[1]+1);
-			bottomChunk = get_chunk(chunks[i].pos[0],   chunks[i].pos[1]-1);
-		
-			// handle chunk sides for the indexed chunk
-			handle_chunk_sides(&chunk, leftChunk, rightChunk, topChunk, bottomChunk);	
-
-		}
-		// bottom left corner
-		else if(chunks[i].pos[0] == 0 && chunks[i].pos[1] == 0) {
-
-			// get and define main chunk and surrounding chunks
-			chunk       = chunks[i];
-			rightChunk  = get_chunk(chunks[i].pos[0]+1, chunks[i].pos[1]);
-			topChunk    = get_chunk(chunks[i].pos[0],   chunks[i].pos[1]+1);
-		
-			// handle chunk sides for the indexed chunk (pass NULL for nonexistent surrounding chunks)
-			handle_chunk_sides(&chunk, NULL, rightChunk, topChunk, NULL);	
-
-		}
-		// bottom right corner
-		else if(chunks[i].pos[0] == WORLD_SIZE-1 && chunks[i].pos[1] == 0) {
-
-			// get and define main chunk and surrounding chunks
-			chunk       = chunks[i];
-			leftChunk   = get_chunk(chunks[i].pos[0]-1, chunks[i].pos[1]);
-			topChunk    = get_chunk(chunks[i].pos[0],   chunks[i].pos[1]+1);
-		
-			// handle chunk sides for the indexed chunk (pass NULL for nonexistent surrounding chunks)
-			handle_chunk_sides(&chunk, leftChunk, NULL, topChunk, NULL);	
-
-		}
-		// top left corner
-		else if(chunks[i].pos[0] == 0 && chunks[i].pos[1] == WORLD_SIZE-1) {
-
-			// get and define main chunk and surrounding chunks
-			chunk       = chunks[i];
-			rightChunk  = get_chunk(chunks[i].pos[0]+1, chunks[i].pos[1]);
-			bottomChunk = get_chunk(chunks[i].pos[0],   chunks[i].pos[1]-1);
-		
-			// handle chunk sides for the indexed chunk (pass NULL for nonexistent surrounding chunks)
-			handle_chunk_sides(&chunk, NULL, rightChunk, NULL, bottomChunk);	
-
-		}
-		// top right corner
-		else if(chunks[i].pos[0] == WORLD_SIZE-1 && chunks[i].pos[1] == WORLD_SIZE-1) {
-
-			// get and define main chunk and surrounding chunks
-			chunk       = chunks[i];
-			leftChunk   = get_chunk(chunks[i].pos[0]-1, chunks[i].pos[1]);
-			bottomChunk = get_chunk(chunks[i].pos[0],   chunks[i].pos[1]-1);
-		
-			// handle chunk sides for the indexed chunk (pass NULL for nonexistent surrounding chunks)
-			handle_chunk_sides(&chunk, leftChunk, NULL, NULL, bottomChunk);	
-
-		}
-		// left side
-		else if(chunks[i].pos[0] == 0) {
-
-			// get and define main chunk and surrounding chunks
-			chunk       = chunks[i];
-			rightChunk  = get_chunk(chunks[i].pos[0]+1, chunks[i].pos[1]);
-			topChunk    = get_chunk(chunks[i].pos[0],   chunks[i].pos[1]+1);
-			bottomChunk = get_chunk(chunks[i].pos[0],   chunks[i].pos[1]-1);
-		
-			// handle chunk sides for the indexed chunk (pass corresponding nonexistent side chunk as NULL)
-			handle_chunk_sides(&chunk, NULL, rightChunk, topChunk, bottomChunk);	
-
-		}
-		// right side
-		else if(chunks[i].pos[0] == WORLD_SIZE-1) {
-
-			// get and define main chunk and surrounding chunks
-			chunk       = chunks[i];
-			leftChunk   = get_chunk(chunks[i].pos[0]-1, chunks[i].pos[1]);
-			topChunk    = get_chunk(chunks[i].pos[0],   chunks[i].pos[1]+1);
-			bottomChunk = get_chunk(chunks[i].pos[0],   chunks[i].pos[1]-1);
-		
-			// handle chunk sides for the indexed chunk (pass corresponding nonexistent side chunk as NULL)
-			handle_chunk_sides(&chunk, leftChunk, NULL, topChunk, bottomChunk);	
-
-		}
-		// top side
-		else if(chunks[i].pos[1] == WORLD_SIZE-1) {
-
-			// get and define main chunk and surrounding chunks
-			chunk       = chunks[i];
-			leftChunk   = get_chunk(chunks[i].pos[0]-1, chunks[i].pos[1]);
-			rightChunk  = get_chunk(chunks[i].pos[0]+1, chunks[i].pos[1]);
-			bottomChunk = get_chunk(chunks[i].pos[0],   chunks[i].pos[1]-1);
-		
-			// handle chunk sides for the indexed chunk (pass corresponding nonexistent side chunk as NULL)
-			handle_chunk_sides(&chunk, leftChunk, rightChunk, NULL, bottomChunk);	
-
-		}
-		// bottom side
-		else if(chunks[i].pos[1] == 0) {
-
-			// get and define main chunk and surrounding chunks
-			chunk       = chunks[i];
-			leftChunk   = get_chunk(chunks[i].pos[0]-1, chunks[i].pos[1]);
-			rightChunk  = get_chunk(chunks[i].pos[0]+1, chunks[i].pos[1]);
-			topChunk    = get_chunk(chunks[i].pos[0],   chunks[i].pos[1]+1);
-		
-			// handle chunk sides for the indexed chunk (pass corresponding nonexistent side chunk as NULL)
-			handle_chunk_sides(&chunk, leftChunk, rightChunk, topChunk, NULL);	
-
-		}
-
+		update_chunk(chunks[i].pos[0], chunks[i].pos[1]);
 	}
 
 	// initiate test block related stuff

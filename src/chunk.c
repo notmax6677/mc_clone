@@ -1176,6 +1176,93 @@ bool is_side_hidden(struct Chunk* chunk, struct Chunk* leftChunk, struct Chunk* 
 	return false;
 }
 
+// which way each side of a block faces, in the order: front, back, left, right, bottom, top
+const int SIDE_DIRECTIONS[6][3] = {
+	{ 0,  0,  1},  // front
+	{ 0,  0, -1},  // back
+	{-1,  0,  0},  // left
+	{ 1,  0,  0},  // right
+	{ 0, -1,  0},  // bottom
+	{ 0,  1,  0},  // top
+};
+
+// creates the mesh of a chunk out of its visible sides
+void update_chunk_mesh(struct Chunk* chunk, struct Chunk* leftChunk, struct Chunk* rightChunk, struct Chunk* topChunk, struct Chunk* bottomChunk) {
+
+	// names of the sides, in the same order as SIDE_DIRECTIONS
+	const char* sideNames[6] = { "front", "back", "left", "right", "bottom", "top" };
+
+	// arrays for the mesh, their size isn't known until the sides are counted
+	float* vertices = NULL;
+	int* indices = NULL;
+
+	// how many sides are visible
+	int sideCount = 0;
+
+	// first time (0) counts the visible sides, second time (1) creates them
+	for(int pass = 0; pass < 2; pass++) {
+
+		// start counting from 0 both times
+		sideCount = 0;
+
+		// go through every block in the chunk
+		for(int y = 0; y < CHUNK_HEIGHT; y++) {
+			for(int z = 0; z < CHUNK_LENGTH; z++) {
+				for(int x = 0; x < CHUNK_WIDTH; x++) {
+
+					// if this block is air, skip it
+					int blockType = get_block_type((*chunk).blockTypes, x, y, z);
+					if(blockType == 0) {
+						continue;
+					}
+
+					// go through its 6 sides
+					for(int s = 0; s < 6; s++) {
+
+						// position of the block that this side is facing
+						int nextX = x + SIDE_DIRECTIONS[s][0];
+						int nextY = y + SIDE_DIRECTIONS[s][1];
+						int nextZ = z + SIDE_DIRECTIONS[s][2];
+
+						// if the side is NOT hidden, add 1 to side count
+                    	if(!is_side_hidden(chunk, leftChunk, rightChunk, topChunk, bottomChunk, nextX, nextY, nextZ)) {
+
+							// second time around, create the side
+							if(pass == 1) {
+								create_side_vertices(sideNames[s], int_to_string_block_type(blockType), x, y, z, &vertices[sideCount * 4*8]);
+								create_side_indices(sideCount * 4, 0, &indices[sideCount * 6]);
+							}
+
+							sideCount++;
+						}
+					}
+				}
+			}
+		}
+
+		// now that the sides are counted, make the arrays exactly big enough
+		if(pass == 0) {
+			vertices = malloc(sizeof(float) * 4*8 * sideCount);
+			indices = malloc(sizeof(int) * 6 * sideCount);
+		}
+	}
+
+	// send the mesh to the gpu, this replaces whatever was there before
+	glBindVertexArray((*chunk).mesh.vao);
+	glBindBuffer(GL_ARRAY_BUFFER, (*chunk).mesh.vbo);
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, (*chunk).mesh.ebo);
+	glBufferData(GL_ARRAY_BUFFER, sizeof(float) * 4*8 * sideCount, vertices, GL_STATIC_DRAW);
+	glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(int) * 6 * sideCount, indices, GL_STATIC_DRAW);
+	glBindVertexArray(0);
+
+	// the gpu has its own copy now
+	free(vertices);
+	free(indices);
+
+	// remember how many sides to draw
+	(*chunk).sides = sideCount;
+}
+
 // ---
 
 
@@ -1680,7 +1767,7 @@ struct Chunk generate_chunk(vec2 position, int world_size, bool water) {
 					sizeof(sideIndices), sideIndices);
 
 			// increment amount of sides
-			newChunk.sides += 6;
+			newChunk.sides++;
 
 			// increment indices offset
 			indicesOffset += 4;
@@ -2131,6 +2218,6 @@ void draw_chunk(struct Chunk chunk, unsigned int shaderProgram, unsigned int wor
 	glUniform1i(fogLoc, showFog);
 
 	// draw the elements
-	glDrawElements(GL_TRIANGLES, 36 * chunk.sides, GL_UNSIGNED_INT, 0);
+	glDrawElements(GL_TRIANGLES, 6 * chunk.sides, GL_UNSIGNED_INT, 0);
 
 }
