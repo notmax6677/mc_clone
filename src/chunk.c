@@ -196,7 +196,7 @@ int calc_chunk_noise_value(vec2 position, vec2 chunkOffset) {
 struct Chunk {
 	vec2 pos; // multiplied by CHUNK_WIDTH and CHUNK_LENGTH
 	
-	int sides; // how many sides do render (used when drawing it)
+	int sides; // how many sides to render (used when drawing it)
 	
 	int* blockTypes; // array of block types
 	
@@ -1129,6 +1129,52 @@ void insert_block(struct Chunk* chunk, struct Chunk* leftChunk, struct Chunk* ri
 
 }
 
+// ---
+
+// checks if whatever is at a position hides the side facing it
+bool is_side_hidden(struct Chunk* chunk, struct Chunk* leftChunk, struct Chunk* rightChunk, struct Chunk* topChunk, struct Chunk* bottomChunk, int x, int y, int z) {
+
+	// above the chunk theres only sky, so the side is visible
+	if(y >= CHUNK_HEIGHT) {
+		return false;
+	}
+
+	// nobody can see the bottom of the world
+	if(y < 0) {
+		return true;
+	}
+
+	// if the position is outside of this chunk, look in the chunk next to it instead
+	if(x < 0) {
+		chunk = leftChunk;
+		x = CHUNK_WIDTH-1; // last block of the left chunk
+	}
+	else if(x >= CHUNK_WIDTH) {
+		chunk = rightChunk; 
+		x = 0; // first block of right chunk
+	}
+	else if(z < 0) {
+		chunk = bottomChunk; 
+		z = CHUNK_LENGTH-1; // last block of bottom chunk
+	}
+	else if(z >= CHUNK_LENGTH) {
+		chunk = topChunk;
+		z = 0; // first block of top chunk
+	}
+
+	// if chunk is NULL its the edge of the world, so return true
+	if(chunk == NULL) {
+		return true;
+	}
+
+	// return true if the block at x, y, z isn't air
+	if(get_block_type((*chunk).blockTypes, x, y, z) != 0) {
+		return true;
+	}
+
+	// otherwise return false
+	return false;
+}
 
 // ---
 

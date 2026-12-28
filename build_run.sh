@@ -11,6 +11,7 @@ cd cmake
 
 make
 
+rm -f ../bin/$PROJECT_NAME
 cp bin/$PROJECT_NAME ../bin
 
 cp lib/* ../lib
