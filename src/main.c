@@ -261,6 +261,19 @@ int main() {
 	// call init function for other stuff
 	init(window);
 
+	// ---
+
+	// manually call viewport readjustment just once before starting main loop so that viewport is readjusted to fit macos standards
+
+	// get the real size in pixels (on retina screens (like mac) it's bigger than the window size)
+	int realWidth, realHeight;
+	glfwGetFramebufferSize(window, &realWidth, &realHeight);
+
+	// adjust viewport to fit this
+	glViewport(0, 0, realWidth, realHeight);
+
+	// ---
+
 	// run until window close triggered
 	while(!glfwWindowShouldClose( window )) {
 

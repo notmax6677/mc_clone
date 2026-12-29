@@ -4,7 +4,8 @@ cmake_minimum_required(VERSION 3.28.3)
 # ---
 
 # compile options
-add_compile_options(-ggdb3 -O0)
+#add_compile_options(-ggdb3 -O0) # only for debugging
+add_compile_options(-ggdb3 -O2)
 
 # ---
 
