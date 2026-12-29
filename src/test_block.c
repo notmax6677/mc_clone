@@ -193,9 +193,9 @@ void draw_test_block(unsigned int shaderProgram, unsigned int worldAtlas) {
 	int projLoc = glGetUniformLocation(shaderProgram, "proj");
 
 	// load data into uniforms
-	glUniformMatrix4fv(modelLoc, 1, GL_FALSE, *model);
-	glUniformMatrix4fv(viewLoc, 1, GL_FALSE, *view);
-	glUniformMatrix4fv(projLoc, 1, GL_FALSE, *proj);
+	glUniformMatrix4fv(modelLoc, 1, GL_FALSE, (float*)*model);
+	glUniformMatrix4fv(viewLoc, 1, GL_FALSE, (float*)*view);
+	glUniformMatrix4fv(projLoc, 1, GL_FALSE, (float*)*proj);
 
 	// draw the elements
 	glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0);

@@ -775,15 +775,9 @@ struct Chunk generate_chunk(vec2 position, int world_size, bool water) {
 	}
 	else { // if its a water chunk
 
+		// allocate memory for array and indices buffers
 		glBufferData(GL_ARRAY_BUFFER, sizeof(float) * (4*8 * blockAmount), 0, GL_STATIC_DRAW);
-
 		glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(int) * (6 * blockAmount), 0, GL_STATIC_DRAW);
-
-
-
-		// chunk x and y position
-		int chunkX = 0;
-		int chunkY = 0;
 
 		// create single side indices array
 		//int sideIndices[6];
@@ -961,9 +955,9 @@ void draw_chunk(struct Chunk chunk, unsigned int shaderProgram, unsigned int wor
 	int fogLoc = glGetUniformLocation(shaderProgram, "fog");
 
 	// load data into uniforms
-	glUniformMatrix4fv(modelLoc, 1, GL_FALSE, *model);
-	glUniformMatrix4fv(viewLoc, 1, GL_FALSE, *view);
-	glUniformMatrix4fv(projLoc, 1, GL_FALSE, *proj);
+	glUniformMatrix4fv(modelLoc, 1, GL_FALSE, (float*)*model);
+	glUniformMatrix4fv(viewLoc, 1, GL_FALSE, (float*)*view);
+	glUniformMatrix4fv(projLoc, 1, GL_FALSE, (float*)*proj);
 
 	// load chunk position/offset into corresponding uniform vector
 	glUniform2f(posLoc, chunk.pos[0]*CHUNK_WIDTH, chunk.pos[1]*CHUNK_LENGTH);

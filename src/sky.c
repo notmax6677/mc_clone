@@ -492,9 +492,9 @@ void draw_sun(unsigned int worldAtlas, bool drawingWater) {
 	int opacityLoc = glGetUniformLocation(skyShaderProgram, "opacity");
 
 	// load data into uniforms
-	glUniformMatrix4fv(modelLoc, 1, GL_FALSE, newModel);
-	glUniformMatrix4fv(viewLoc, 1, GL_FALSE, *view);
-	glUniformMatrix4fv(projLoc, 1, GL_FALSE, *proj);
+	glUniformMatrix4fv(modelLoc, 1, GL_FALSE, (float*)newModel);
+	glUniformMatrix4fv(viewLoc, 1, GL_FALSE, (float*)*view);
+	glUniformMatrix4fv(projLoc, 1, GL_FALSE, (float*)*proj);
 
 	// load data into camera position uniform
 	glUniform3f(camPosLoc, (*camPos)[0], (*camPos)[1]+y, (*camPos)[2]+z);
@@ -748,9 +748,9 @@ void draw_stars(unsigned int worldAtlas, bool drawingWater) {
 	int opacityLoc = glGetUniformLocation(skyShaderProgram, "opacity");
 
 	// load data into uniforms
-	glUniformMatrix4fv(modelLoc, 1, GL_FALSE, *model);
-	glUniformMatrix4fv(viewLoc, 1, GL_FALSE, *view);
-	glUniformMatrix4fv(projLoc, 1, GL_FALSE, *proj);
+	glUniformMatrix4fv(modelLoc, 1, GL_FALSE, (float*)*model);
+	glUniformMatrix4fv(viewLoc, 1, GL_FALSE, (float*)*view);
+	glUniformMatrix4fv(projLoc, 1, GL_FALSE, (float*)*proj);
 
 	// load data into camera position uniform
 	glUniform3f(camPosLoc, (*camPos)[0], (*camPos)[1], (*camPos)[2]);

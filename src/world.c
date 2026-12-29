@@ -396,9 +396,6 @@ void draw_world(GLFWwindow* window) {
 	// get camera position
 	vec3* camPos = get_camera_pos();
 
-	// calculate noise value
-	int noiseValue = calc_chunk_noise_value( (vec2){(*camPos)[0], (*camPos)[2]}, GLM_VEC2_ZERO );
-
 	// check if camera is under water level and adjust underWaterLevel boolean accordingly
 	if((*camPos)[1] <= get_water_level() + get_tide_level()) {
 		set_under_water_level(true);

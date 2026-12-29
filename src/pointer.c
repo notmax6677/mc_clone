@@ -313,8 +313,8 @@ void draw_select_block(unsigned int worldAtlas) {
 	int posLoc = glGetUniformLocation(selectShaderProgram, "position");
 
 	// load data into uniforms
-	glUniformMatrix4fv(viewLoc, 1, GL_FALSE, *view);
-	glUniformMatrix4fv(projLoc, 1, GL_FALSE, *proj);
+	glUniformMatrix4fv(viewLoc, 1, GL_FALSE, (float*)*view);
+	glUniformMatrix4fv(projLoc, 1, GL_FALSE, (float*)*proj);
 
 	// get location of underwater uniform
 	int uwLoc = glGetUniformLocation(selectShaderProgram, "underWater");
@@ -343,7 +343,7 @@ void draw_select_block(unsigned int worldAtlas) {
 
 		// side
 		glm_translate(newModel, (vec3){0, 0, -1.03f});
-		glUniformMatrix4fv(modelLoc, 1, GL_FALSE, newModel);
+		glUniformMatrix4fv(modelLoc, 1, GL_FALSE, (float*)newModel);
 		// draw the elements
 		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 
@@ -352,7 +352,7 @@ void draw_select_block(unsigned int worldAtlas) {
 
 		// other side
 		glm_translate(newModel, (vec3){-1.03f, 0, 0});
-		glUniformMatrix4fv(modelLoc, 1, GL_FALSE, newModel);
+		glUniformMatrix4fv(modelLoc, 1, GL_FALSE, (float*)newModel);
 		// draw the elements
 		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, (void*)(6 * sizeof(int)));
 
@@ -361,7 +361,7 @@ void draw_select_block(unsigned int worldAtlas) {
 
 		// side
 		glm_translate(newModel, (vec3){0, 0, -1.03f});
-		glUniformMatrix4fv(modelLoc, 1, GL_FALSE, newModel);
+		glUniformMatrix4fv(modelLoc, 1, GL_FALSE, (float*)newModel);
 		// draw the elements
 		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 
@@ -370,7 +370,7 @@ void draw_select_block(unsigned int worldAtlas) {
 
 		// other side
 		glm_translate(newModel, (vec3){0, 0, 0});
-		glUniformMatrix4fv(modelLoc, 1, GL_FALSE, newModel);
+		glUniformMatrix4fv(modelLoc, 1, GL_FALSE, (float*)newModel);
 		// draw the elements
 		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, (void*)(6 * sizeof(int)));
 
@@ -379,7 +379,7 @@ void draw_select_block(unsigned int worldAtlas) {
 
 		// side
 		glm_translate(newModel, (vec3){0, 0, 0});
-		glUniformMatrix4fv(modelLoc, 1, GL_FALSE, newModel);
+		glUniformMatrix4fv(modelLoc, 1, GL_FALSE, (float*)newModel);
 		// draw the elements
 		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 
@@ -388,7 +388,7 @@ void draw_select_block(unsigned int worldAtlas) {
 
 		// other side
 		glm_translate(newModel, (vec3){0, 0, 0});
-		glUniformMatrix4fv(modelLoc, 1, GL_FALSE, newModel);
+		glUniformMatrix4fv(modelLoc, 1, GL_FALSE, (float*)newModel);
 		// draw the elements
 		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, (void*)(6 * sizeof(int)));
 
@@ -397,7 +397,7 @@ void draw_select_block(unsigned int worldAtlas) {
 
 		// side
 		glm_translate(newModel, (vec3){0, 0, 0});
-		glUniformMatrix4fv(modelLoc, 1, GL_FALSE, newModel);
+		glUniformMatrix4fv(modelLoc, 1, GL_FALSE, (float*)newModel);
 		// draw the elements
 		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 
@@ -406,7 +406,7 @@ void draw_select_block(unsigned int worldAtlas) {
 
 		// other side
 		glm_translate(newModel, (vec3){-1.03f, 0, 0});
-		glUniformMatrix4fv(modelLoc, 1, GL_FALSE, newModel);
+		glUniformMatrix4fv(modelLoc, 1, GL_FALSE, (float*)newModel);
 		// draw the elements
 		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, (void*)(6 * sizeof(int)));
 
@@ -420,7 +420,7 @@ void draw_select_block(unsigned int worldAtlas) {
 
 		// bottom
 		glm_translate(newModel, (vec3){0, -1.03f, 0});
-		glUniformMatrix4fv(modelLoc, 1, GL_FALSE, newModel);
+		glUniformMatrix4fv(modelLoc, 1, GL_FALSE, (float*)newModel);
 		// draw the elements
 		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, (void*)(12 * sizeof(int)));
 	}
@@ -429,7 +429,7 @@ void draw_select_block(unsigned int worldAtlas) {
 		glm_mat4_copy(*model, newModel);
 
 		// top
-		glUniformMatrix4fv(modelLoc, 1, GL_FALSE, newModel);
+		glUniformMatrix4fv(modelLoc, 1, GL_FALSE, (float*)newModel);
 		// draw the elements
 		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, (void*)(12 * sizeof(int)));
 	}

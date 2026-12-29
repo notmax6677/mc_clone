@@ -22,7 +22,7 @@ unsigned int create_shader_program(char* vertexPath, char* fragmentPath) {
 	// load vertex shader source
 	char* vertexShaderSource = load_file(vertexPath);
 	// load vertex shader source into vertex shader
-	glShaderSource(vertexShader, 1, &vertexShaderSource, NULL);
+	glShaderSource(vertexShader, 1, (const char**)&vertexShaderSource, NULL);
 
 	// compile vertex shader
 	glCompileShader(vertexShader);
@@ -48,7 +48,7 @@ unsigned int create_shader_program(char* vertexPath, char* fragmentPath) {
 	// load fragment shader source
 	char* fragmentShaderSource = load_file(fragmentPath);
 	// load fragment shader source into fragment shader
-	glShaderSource(fragmentShader, 1, &fragmentShaderSource, NULL);
+	glShaderSource(fragmentShader, 1, (const char**)&fragmentShaderSource, NULL);
 
 	// compile fragment shader
 	glCompileShader(fragmentShader);

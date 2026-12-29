@@ -27,7 +27,7 @@ struct Mesh barMesh;
 struct Mesh itemMesh;
 
 // menu bar offset on 2d plane of screen
-vec2 menuOffset = (vec2){0.0f, -1.0f + BAR_HEIGHT};
+vec2 menuOffset = {0.0f, -1.0f + BAR_HEIGHT};
 
 // initial offset for item on x axis
 const float initialItemXOffset = -BAR_WIDTH/2 + ITEM_WIDTH/4;
