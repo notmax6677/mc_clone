@@ -1,4 +1,0 @@
-
-localize project dependencies so that only make and cmake installations are necessary to download and compile this
-
-add macos compatibility for opengl core 3.3 and glfw (maybe ask discord if anything should be done LMAO)
