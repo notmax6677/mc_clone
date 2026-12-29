@@ -570,7 +570,6 @@ struct Chunk generate_chunk(vec2 position, int world_size, bool water) {
 	// bind vbo
 	glBindBuffer(GL_ARRAY_BUFFER, VBO);
 
-	glBufferData(GL_ARRAY_BUFFER, sizeof(float) * (6*4*8 * blockAmount), 0, GL_STATIC_DRAW);
 
 
 	// ---
@@ -582,9 +581,6 @@ struct Chunk generate_chunk(vec2 position, int world_size, bool water) {
 
 	// bind ebo
 	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
-
-	glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(int) * (6*6 * blockAmount), 0, GL_STATIC_DRAW);
-
 
 	// ---
 
@@ -776,224 +772,14 @@ struct Chunk generate_chunk(vec2 position, int world_size, bool water) {
 		yPos = 0;
 		zPos = 0;
 
-
-		// ---
-		
-
-		// define side vertices arrays for each side of a block
-		float frontVertices  [4*8];
-		float backVertices   [4*8];
-		float leftVertices   [4*8];
-		float rightVertices  [4*8];
-		float bottomVertices [4*8];
-		float topVertices    [4*8];
-
-		// create single side indices array
-		int sideIndices[6];
-
-		// now iterate (again) thru all block positions
-		for(int i=0; i < blockAmount; i++) {
-
-			// add on vertices index
-			int verticesIndex = 0;
-
-			int indicesIndex = 0;
-			int indicesOffset = 0;
-
-
-			// ---
-		
-
-			// booleans to tell whether to add those sides or not
-			bool front  = true;
-			bool back   = true;
-			bool left   = true;
-			bool right  = true;
-			bool bottom = true;
-			bool top    = true;
-
-			// set all to false if block type is 0 (air)
-			if(get_block_type(newChunk.blockTypes, xPos, yPos, zPos) == 0) {
-				front  = false;
-				back   = false;
-				left   = false;
-				right  = false;
-				bottom = false;
-				top    = false;
-			}
-					
-			// front
-			if( zPos != CHUNK_LENGTH-1 && get_block_type(newChunk.blockTypes, xPos, yPos, zPos+1) > 0 ) {
-				front = false;
-			}
-			// back
-			if( zPos != 0 && get_block_type(newChunk.blockTypes, xPos, yPos, zPos-1) > 0 ) {
-				back = false;
-			}
-			// left
-			if( xPos != 0 && get_block_type(newChunk.blockTypes, xPos-1, yPos, zPos) > 0 ) {
-				left = false;
-			}
-			// right
-			if( xPos != CHUNK_WIDTH-1 && get_block_type(newChunk.blockTypes, xPos+1, yPos, zPos) > 0 ) {
-				right = false;
-			}
-			// bottom (remove bottom face if it is the bottom-most block too)
-			if( (yPos != 0 && get_block_type(newChunk.blockTypes, xPos, yPos-1, zPos) > 0)
-					|| yPos == 0) {
-				bottom = false;
-			}
-			// top
-			if( yPos != CHUNK_HEIGHT-1 && get_block_type(newChunk.blockTypes, xPos, yPos+1, zPos) > 0 ) {
-				top = false;
-			}
-
-			// declare type string
-			const char* type;
-
-			// get string counterpart from int format of block type
-			type = int_to_string_block_type(
-					get_block_type(newChunk.blockTypes, xPos, yPos, zPos)
-			);
-
-
-			// only load vertices and indices for necessary sides
-			
-
-			if(front) {
-				// generate proper vertices array and load it into frontVertices
-				create_side_vertices("front", type, xPos, yPos, zPos, frontVertices);
-				
-				// generate proper indices array and load it into sideIndices
-				create_side_indices(indicesOffset, i, sideIndices);
-
-				// load proper vertices and indices array into VBO via glBufferSubData
-				glBufferSubData(GL_ARRAY_BUFFER, (sizeof(float) * 6*4*8) * i + 0*(4*8 * sizeof(float)), sizeof(frontVertices), frontVertices);
-				glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, (sizeof(int) * 6*6) * i + 0*(6 * sizeof(int)), sizeof(sideIndices), sideIndices);
-			}
-			// increment vertices and indices index, as well as indices offset
-			verticesIndex += 4*8 * sizeof(float);
-			indicesIndex += 6 * sizeof(int);
-			indicesOffset += 4;
-
-			// increment amount of sides
-			newChunk.sides += 6;
-
-			if(back) {
-				// generate proper vertices array and load it into backVertices
-				create_side_vertices("back", type, xPos, yPos, zPos, backVertices);
-
-				// generate proper indices array and load it into sideIndices
-				create_side_indices(indicesOffset, i, sideIndices);
-
-				// load proper vertices and indices array into VBO via glBufferSubData
-				glBufferSubData(GL_ARRAY_BUFFER, (sizeof(float) * 6*4*8) * i + 1*(4*8 * sizeof(float)), sizeof(backVertices), backVertices);
-				glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, (sizeof(int) * 6*6) * i + 1*(6 * sizeof(int)), sizeof(sideIndices), sideIndices);
-
-				// increment amount of sides
-				newChunk.sides += 6;
-			}
-			// increment vertices and indices index, as well as indices offset
-			verticesIndex += 4*8 * sizeof(float);
-			indicesIndex += 6 * sizeof(int);
-			indicesOffset += 4;
-
-			if(left) {
-				// generate proper vertices array and load it into leftVertices
-				create_side_vertices("left", type,  xPos, yPos, zPos, leftVertices);
-
-				// generate proper indices array and load it into sideIndices
-				create_side_indices(indicesOffset, i, sideIndices);
-
-				// load proper vertices and indices array into VBO via glBufferSubData
-				glBufferSubData(GL_ARRAY_BUFFER, (sizeof(float) * 6*4*8) * i + 2*(4*8 * sizeof(float)), sizeof(leftVertices), leftVertices);
-				glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, (sizeof(int) * 6*6) * i + 2*(6 * sizeof(int)), sizeof(sideIndices), sideIndices);
-
-				// increment amount of sides
-				newChunk.sides += 6;
-			}
-			// increment vertices and indices index, as well as indices offset
-			verticesIndex += 4*8 * sizeof(float);
-			indicesIndex += 6 * sizeof(int);
-			indicesOffset += 4;
-
-			if(right) {
-				// generate proper vertices array and load it into rightVertices
-				create_side_vertices("right", type, xPos, yPos, zPos, rightVertices);
-
-				// generate proper indices array and load it into sideIndices
-				create_side_indices(indicesOffset, i, sideIndices);
-
-				// load proper vertices and indices array into VBO via glBufferSubData
-				glBufferSubData(GL_ARRAY_BUFFER, (sizeof(float) * 6*4*8) * i + 3*(4*8 * sizeof(float)), sizeof(rightVertices), rightVertices);
-				glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, (sizeof(int) * 6*6) * i + 3*(6 * sizeof(int)), sizeof(sideIndices), sideIndices);
-
-				// increment amount of sides
-				newChunk.sides += 6;
-			}
-			// increment vertices and indices index, as well as indices offset
-			verticesIndex += 4*8 * sizeof(float);
-			indicesIndex += 6 * sizeof(int);
-			indicesOffset += 4;
-
-			if(bottom && strcmp(type, "water") != 0) {
-				// generate proper vertices array and load it into bottomVertices
-				create_side_vertices("bottom", type, xPos, yPos, zPos, bottomVertices);
-
-				// generate proper indices array and load it into sideIndices
-				create_side_indices(indicesOffset, i, sideIndices);
-
-				// load proper vertices and indices array into VBO via glBufferSubData
-				glBufferSubData(GL_ARRAY_BUFFER, (sizeof(float) * 6*4*8) * i + 4*(4*8 * sizeof(float)), sizeof(bottomVertices), bottomVertices);
-				glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, (sizeof(int) * 6*6) * i + 4*(6 * sizeof(int)), sizeof(sideIndices), sideIndices);
-
-				// increment amount of sides
-				newChunk.sides += 6;
-			}
-			// increment vertices and indices index, as well as indices offset
-			verticesIndex += 4*8 * sizeof(float);
-			indicesIndex += 6 * sizeof(int);
-			indicesOffset += 4;
-
-			if(top) {
-				// generate proper vertices array and load it into topVertices
-				create_side_vertices("top", type, xPos, yPos, zPos, topVertices);
-
-				// generate proper indices array and load it into sideIndices
-				create_side_indices(indicesOffset, i, sideIndices);
-
-				// load proper vertices and indices array into VBO via glBufferSubData
-				glBufferSubData(GL_ARRAY_BUFFER, (sizeof(float) * 6*4*8) * i + 5*(4*8 * sizeof(float)), sizeof(topVertices), topVertices);
-				glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, (sizeof(int) * 6*6) * i + 5*(6 * sizeof(int)), sizeof(sideIndices), sideIndices);
-
-				// increment amount of sides
-				newChunk.sides += 6;
-			}
-
-
-			// ---
-
-
-			xPos++;
-		
-			// if x position exceeds 16th block then reset it and increment z position
-			if(xPos >= CHUNK_WIDTH) {
-				zPos++;
-				xPos = 0;
-			}
-
-			// if z position exceeds 16th block then reset it (as well as x) and increment y position
-			if(zPos >= CHUNK_LENGTH) {
-				yPos++;
-				zPos = 0;
-				xPos = 0;
-			}
-
-		}
-
-
 	}
 	else { // if its a water chunk
+
+		glBufferData(GL_ARRAY_BUFFER, sizeof(float) * (4*8 * blockAmount), 0, GL_STATIC_DRAW);
+
+		glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(int) * (6 * blockAmount), 0, GL_STATIC_DRAW);
+
+
 
 		// chunk x and y position
 		int chunkX = 0;
